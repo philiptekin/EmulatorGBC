@@ -22,7 +22,6 @@ uint8_t FetchByte(Bus& bus, Registers& registers) {
 }
 
 int32_t NOP() {
-  std::cout << "Executing NOP instruction." << "\n";
   return 4;  // NOP takes 4 T-cycles and 1 M-cycle on the Game Boy CPU.
 }
 void Create_LD_BC_n16(Bus& bus, uint16_t address, uint16_t value) {
@@ -1520,17 +1519,17 @@ int32_t Cpu::ExecuteBlock3(const uint8_t opcode) {
   return 4;  // Example: assume each instruction takes 4 cycles
 }
 
-void Cpu::Initialize() {
-  // Set pc to start at 0xC000 for now, just for testing.
-  registers_.PC = 0xC000;
-  Create_LD_BC_n16(bus_, registers_.PC, 0x010F);
+bool Cpu::Initialize() {
+  // The cpu should run boot bin to set these values, but i set them here
+  // anyways without it
+  registers_.PC = 0x0100;
+  registers_.SP = 0xFFFE;
+  registers_.SetAF(0x01B0);
+  registers_.SetBC(0x0013);
+  registers_.SetDE(0x00D8);
+  registers_.SetHL(0x014D);
 
-  int32_t cycles = Step();
-
-  std::cout << "BC value: " << registers_.GetBC() << "\n";
-
-  std::cout << "Executed instruction in " << cycles << " cycles.\n";
-  // Initialize CPU state here
+  return bus_.Initialize();
 }
 
 int32_t Cpu::Step() {
@@ -1542,7 +1541,7 @@ int32_t Cpu::Step() {
 
   // Decode and execute the instruction based on the opcode
   // For simplicity, let's just print the opcode for now
-  std::cout << "Executing opcode: " << static_cast<int32_t>(opcode) << "\n";
+  // std::cout << "Executing opcode: " << static_cast<int32_t>(opcode) << "\n";
 
   // Determine family
   const uint8_t familyType = opcode >> 6U;
