@@ -43,5 +43,5 @@ class CpuTest : public ::testing::Test {
            (initialRegisters.GetFlagH() == targetRegisters.GetFlagH());
   }
 
-  Bus bus_;
+  Bus bus_{Cartridge("")};
 };
