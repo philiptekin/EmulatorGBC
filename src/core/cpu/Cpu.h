@@ -11,7 +11,7 @@ class Cpu {
  public:
   Cpu(core::memory::Bus& bus, Registers initialRegisters = {});
 
-  void Initialize();
+  bool Initialize();
 
   //! @brief Step the CPU by executing one instruction.
   //! @return Number of T-cycles taken to execute the instruction.

@@ -25,6 +25,7 @@ add_library(gameboy_core
     src/core/memory/Vram.cpp
     src/core/memory/Bus.cpp
     src/core/cpu/Cpu.cpp
+    src/core/cartridge/Cartridge.cpp
 )
 
 if(ENABLE_CLANG_TIDY)
