@@ -4,7 +4,9 @@
 
 #include <cstdint>
 #include <initializer_list>
+#include <vector>
 
+#include "core/cartridge/Cartridge.h"
 #include "core/cpu/Cpu.h"
 #include "core/cpu/Registers.h"
 #include "core/memory/Bus.h"
@@ -43,5 +45,6 @@ class CpuTest : public ::testing::Test {
            (initialRegisters.GetFlagH() == targetRegisters.GetFlagH());
   }
 
-  Bus bus_{Cartridge("")};
+  core::Cartridge cartridge_{std::vector<uint8_t>(0x150)};
+  Bus bus_{cartridge_};
 };

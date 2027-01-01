@@ -2,6 +2,7 @@ add_executable(memory_tests
     memory/HramTests.cpp
     memory/WramTests.cpp
     memory/VramTests.cpp
+    memory/TimerDMGTests.cpp
 )
 
 add_executable(cpu_tests
