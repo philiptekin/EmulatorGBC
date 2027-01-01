@@ -1,15 +1,18 @@
 #include "EmulatorDMG.h"
 
+#include <filesystem>
 #include <iostream>
-#include <string_view>
 
 #include "core/cartridge/Cartridge.h"
 
-static constexpr int32_t kMaxIteration = 10000000;
-static constexpr std::string_view kRomsPath(
-    "/root/projects/EmulatorGBC/rom/cpu_instrs/individual/03-op sp,hl.gb");
+using namespace core;
 
-EmulatorDMG::EmulatorDMG() : bus_(Cartridge{kRomsPath}), cpu_(bus_) {}
+// Temporary safety limit for test-ROM debugging. Remove this limit when
+// execution can stop from an emulator-specific event.
+static constexpr int32_t kMaxInstructionCount = 2'000'000;
+
+EmulatorDMG::EmulatorDMG(const std::filesystem::path& romPath)
+    : cartridge_(romPath), bus_(cartridge_), cpu_(bus_) {}
 
 void EmulatorDMG::Initialize() {
   std::cout << "Initializing EmulatorDMG..." << "\n";
@@ -19,7 +22,19 @@ void EmulatorDMG::Initialize() {
   }
 
   std::cout << "Running cpu instructions: " << "\n";
-  for (int i = 0; i < kMaxIteration; i++) {
+  int32_t instructionCount = 0;
+  for (; instructionCount < kMaxInstructionCount && !bus_.IsTestComplete();
+       ++instructionCount) {
     cpu_.Step();
+  }
+
+  std::cout << "\nExecuted " << instructionCount << " instructions.\n";
+  if (bus_.DidTestPass()) {
+    std::cout << "ROM result: Passed\n";
+  } else if (bus_.DidTestFail()) {
+    std::cout << "ROM result: Failed\n";
+  } else {
+    std::cout << "ROM result: Timeout after " << kMaxInstructionCount
+              << " instructions\n";
   }
 }

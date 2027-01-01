@@ -652,7 +652,7 @@ TEST_F(CpuTest, RetI) {
   EXPECT_EQ(true, cpu.GetIme());
 }
 
-TEST_F(CpuTest, JpOutsideMemory) {
+TEST_F(CpuTest, JumpsToProhibitedMemoryArea) {
   LoadProgram({kJpIfNzToImmediate16, 0xA0, 0xFE});
   Registers initials = DefaultRegisters();
   initials.SetFlagZ(false);
@@ -660,8 +660,9 @@ TEST_F(CpuTest, JpOutsideMemory) {
   Cpu cpu = MakeCpu(initials);
   cpu.Step();
   EXPECT_EQ(0xFEA0, cpu.GetRegisters().PC);
-
-  EXPECT_THROW(cpu.Step(), std::out_of_range);
+  EXPECT_EQ(0x00, bus_.Read(cpu.GetRegisters().PC));
+  EXPECT_EQ(4, cpu.Step());
+  EXPECT_EQ(0xFEA1, cpu.GetRegisters().PC);
 }
 
 TEST_P(ConditionalJpTest, UsesConditionForTargetAndTiming) {
