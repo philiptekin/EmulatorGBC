@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 #include "Hram.h"
 #include "Vram.h"
@@ -12,12 +13,15 @@ namespace memory {
 
 class Bus {
  public:
-  Bus(const Cartridge& cartridge);
+  explicit Bus(Cartridge& cartridge);
 
   bool Initialize();
 
   std::uint8_t Read(uint16_t address) const;
   void Write(uint16_t address, std::uint8_t value);
+  bool IsTestComplete() const;
+  bool DidTestPass() const;
+  bool DidTestFail() const;
 
  private:
   void IoWrite(uint16_t address, uint8_t value);
@@ -29,7 +33,7 @@ class Bus {
   Hram hram_;
   Vram vram_;
   Wram wram_;
-  Cartridge cartridge_;
+  Cartridge& cartridge_;
   uint8_t interruptFlag{0};
   uint8_t interruptEnable{0};
   static constexpr uint16_t kIoRangesStartAddress = 0xFF00;
@@ -39,7 +43,12 @@ class Bus {
   static constexpr uint16_t kWramOffsetForEchoRam =
       kEchoRamStartAddress - Wram::kStartAddress;
   // 0x2000
+  static constexpr uint16_t kOAMStartAddress = 0xFE00;
+  static constexpr uint8_t kOAMSize = 0xA0;  // 160 bytes
+  static constexpr uint16_t kProhibitedAreaStartAddress = 0xFEA0;
+  static constexpr uint8_t kProhibitedAreaSize = 0x60;  // 96 bytes
   std::array<std::uint8_t, kIoRangesSize> ioRanges_{};
+  std::string serialOutput_;
 };
 
 }  // namespace memory
