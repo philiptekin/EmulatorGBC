@@ -24,6 +24,8 @@ add_library(gameboy_core
     src/core/memory/Hram.cpp
     src/core/memory/Vram.cpp
     src/core/memory/Bus.cpp
+    src/core/memory/InterruptController.cpp
+    src/core/memory/TimerDMG.cpp
     src/core/cpu/Cpu.cpp
     src/core/cartridge/Cartridge.cpp
     src/core/cartridge/RomLoader.cpp
